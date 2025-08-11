@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vue 双向绑定模拟 - Proxy 实现</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        color: #333;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .container {
+        width: 100%;
+        max-width: 500px;
+        background-color: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+      header {
+        background: linear-gradient(to right, #4776e6, #8e54e9);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 5px;
+      }
+      .subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+      }
+      .content {
+        padding: 25px;
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e1e5eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+      }
+      input:focus {
+        border-color: #4776e6;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(71, 118, 230, 0.2);
+      }
+      .output {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-top: 20px;
+        font-size: 1.1rem;
+        line-height: 1.6;
+      }
+      .output p {
+        margin-bottom: 10px;
+      }
+      .highlight {
+        background-color: #eef2ff;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+      .code-block {
+        background-color: #2d2d2d;
+        color: #f8f8f2;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        font-family: 'Consolas', monospace;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+      footer {
+        text-align: center;
+        padding: 15px;
+        background-color: #f8f9fa;
+        color: #6c757d;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Vue 双向绑定模拟</h1>
+        <p class="subtitle">使用 JavaScript Proxy 实现响应式系统</p>
+      </header>
+
+      <div class="content">
+        <div class="form-group">
+          <label for="name">姓名：</label>
+          <input type="text" id="name" placeholder="输入您的姓名" />
+        </div>
+
+        <div class="form-group">
+          <label for="message">消息：</label>
+          <input type="text" id="message" placeholder="输入您的消息" />
+        </div>
+
+        <div class="output">
+          <p>姓名：<span id="name-output">-</span></p>
+          <p>消息：<span id="message-output">-</span></p>
+        </div>
+
+        <div class="code-block">
+          <span style="color: #f92672">function</span>
+          <span style="color: #66d9ef">reactive</span>(obj) {
+          <span style="color: #f92672">return</span>
+          <span style="color: #f92672">new</span>
+          <span style="color: #66d9ef">Proxy</span>(obj, {
+          <span style="color: #66d9ef">set</span>(target, key, value) {
+          target[key] = value; <span style="color: #66d9ef">updateView</span>();
+          <span style="color: #75715e">// 数据变化时更新视图</span>
+          <span style="color: #f92672">return</span>
+          <span style="color: #f92672">true</span>; } }); }
+
+          <span style="color: #f92672">function</span>
+          <span style="color: #66d9ef">updateView</span>() {
+          <span style="color: #66d9ef">document</span>.getElementById(<span
+            style="color: #a6e22e"
+            >'name-output'</span
+          >).textContent = state.name;
+          <span style="color: #66d9ef">document</span>.getElementById(<span
+            style="color: #a6e22e"
+            >'message-output'</span
+          >).textContent = state.message; }
+
+          <span style="color: #75715e">// 初始化状态</span>
+          <span style="color: #f92672">const</span> state =
+          <span style="color: #66d9ef">reactive</span>({ name:
+          <span style="color: #a6e22e">''</span>, message:
+          <span style="color: #a6e22e">''</span>
+          });
+
+          <span style="color: #75715e">// 设置输入事件监听器</span>
+          <span style="color: #66d9ef">document</span>.getElementById(<span
+            style="color: #a6e22e"
+            >'name'</span
+          >).addEventListener(<span style="color: #a6e22e">'input'</span>, (e)
+          => { state.name = e.target.value;
+          <span style="color: #75715e">// 视图变化时更新数据</span>
+          });
+        </div>
+      </div>
+
+      <footer>
+        <p>JavaScript Proxy 双向绑定演示 | 模拟 Vue 响应式系统</p>
+      </footer>
+    </div>
+
+    <script>
+      // 核心实现：使用 Proxy 创建响应式对象
+      function reactive(obj) {
+        return new Proxy(obj, {
+          set(target, key, value) {
+            target[key] = value;
+            // 数据变化时更新视图
+            updateView();
+            return true;
+          },
+        });
+      }
+
+      // 更新视图函数
+      function updateView() {
+        document.getElementById('name-output').textContent = state.name;
+        document.getElementById('message-output').textContent = state.message;
+      }
+
+      // 初始化响应式状态
+      const state = reactive({
+        name: '',
+        message: '',
+      });
+
+      // 设置输入事件监听器
+      document.getElementById('name').addEventListener('input', (e) => {
+        state.name = e.target.value;
+      });
+
+      document.getElementById('message').addEventListener('input', (e) => {
+        state.message = e.target.value;
+      });
+
+      // 初始渲染
+      updateView();
+    </script>
+  </body>
+</html>
